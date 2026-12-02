@@ -1,0 +1,83 @@
+name: Build ClinixOne Mobile Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Analyze, Test & Build Debug APK
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mobile_shop_pos
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SQLite library for Drift unit tests
+        working-directory: .
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter 3.27.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Verify Flutter & Android environment
+        run: flutter --version
+
+      - name: Ensure Android platform directory exists
+        run: |
+          if [ ! -d "android" ]; then
+            echo "mobile_shop_pos/android/ not found — generating Android scaffolding..."
+            HAD_WIDGET_TEST=false
+            if [ -f "test/widget_test.dart" ]; then
+              HAD_WIDGET_TEST=true
+            fi
+            flutter create . --platforms=android --org com.clinixone
+            if [ "$HAD_WIDGET_TEST" = "false" ] && [ -f "test/widget_test.dart" ]; then
+              rm -f test/widget_test.dart
+            fi
+          fi
+          if [ -f "android/app/src/main/AndroidManifest.xml" ]; then
+            sed -i 's/android:label="[^"]*"/android:label="ClinixOne Mobile"/' android/app/src/main/AndroidManifest.xml
+          fi
+
+      - name: Install Dart & Flutter dependencies
+        run: flutter pub get
+
+      - name: Generate English & Urdu localizations
+        run: flutter gen-l10n
+
+      - name: Generate Drift SQLite code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run Flutter static analysis
+        run: flutter analyze
+
+      - name: Run Flutter unit tests
+        run: flutter test
+
+      - name: Build Debug Android APK
+        run: flutter build apk --debug
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinixone-mobile-debug-apk
+          path: mobile_shop_pos/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
