@@ -1,0 +1,6 @@
+{
+  "name": "Mobile Shop POS",
+  "description": "Offline-first Flutter POS and Inventory Management system for mobile phone retailers in Pakistan (PKR, English & Urdu RTL, Drift SQLite).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

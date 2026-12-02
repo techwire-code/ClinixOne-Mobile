@@ -1,0 +1,34 @@
+name: mobile_shop_pos
+description: Commercial offline-first Mobile Shop POS & Inventory Management application for mobile phone retailers in Pakistan.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0
+
+  # Offline-first SQLite + Drift ORM
+  drift: ^2.20.2
+  sqlite3_flutter_libs: ^0.5.24
+  path_provider: ^2.1.4
+  path: ^1.9.0
+
+  # Identifiers & utilities
+  uuid: ^4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.20.2
+  build_runner: ^2.4.12
+
+flutter:
+  uses-material-design: true
+  generate: true
