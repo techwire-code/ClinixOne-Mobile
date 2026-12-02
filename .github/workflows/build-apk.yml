@@ -85,7 +85,15 @@ jobs:
             --delete-conflicting-outputs
 
       - name: Flutter static analysis
-        run: flutter analyze
+        run: |
+          set -o pipefail
+          flutter analyze 2>&1 | tee analyze.log || {
+            echo "### Flutter Analyze Output" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            cat analyze.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
 
       - name: Run unit tests
         run: flutter test
