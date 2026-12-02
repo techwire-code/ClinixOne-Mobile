@@ -1,11 +1,10 @@
-
 name: Build ClinixOne Mobile Android APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [ main, master ]
   pull_request:
-    branches: [main, master]
+    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -41,7 +40,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.27.4'
-          channel: stable
+          channel: 'stable'
           cache: true
 
       - name: Verify Flutter
@@ -55,9 +54,16 @@ jobs:
       - name: Ensure Android platform exists
         run: |
           if [ ! -d android ]; then
+            HAD_WIDGET_TEST=false
+            if [ -f test/widget_test.dart ]; then
+              HAD_WIDGET_TEST=true
+            fi
             flutter create . \
               --platforms=android \
               --org com.clinixone
+            if [ "$HAD_WIDGET_TEST" = "false" ] && [ -f test/widget_test.dart ]; then
+              rm -f test/widget_test.dart
+            fi
           fi
 
       - name: Set Android app name
@@ -94,4 +100,3 @@ jobs:
           path: mobile_shop_pos/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
